@@ -49,37 +49,55 @@ class AdminOrderController extends Controller {
 
     public function updateStatus() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->validateCSRF();
-            
-            $orderId = (int)$_POST['order_id'];
-            $status = sanitizeInput($_POST['status']);
-            
-            if ($this->orderModel->updateStatus($orderId, $status)) {
-                $this->json(['success' => true, 'message' => 'Order status updated successfully']);
-            } else {
-                $this->json(['success' => false, 'message' => 'Failed to update order status']);
+            try {
+                $this->validateCSRF();
+                
+                $orderId = (int)$_POST['order_id'];
+                $status = sanitizeInput($_POST['status']);
+                
+                // Validate status
+                if (!in_array($status, ['pending', 'processing', 'delivered', 'cancelled'])) {
+                    $this->json(['success' => false, 'message' => 'Invalid order status']);
+                    return;
+                }
+                
+                if ($this->orderModel->updateStatus($orderId, $status)) {
+                    $this->json(['success' => true, 'message' => 'Order status updated successfully']);
+                } else {
+                    $this->json(['success' => false, 'message' => 'Failed to update order status']);
+                }
+            } catch (Exception $e) {
+                $this->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
             }
+        } else {
+            $this->json(['success' => false, 'message' => 'Invalid request method']);
         }
     }
 
     public function updatePaymentStatus() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->validateCSRF();
-            
-            $orderId = (int)$_POST['order_id'];
-            $paymentStatus = sanitizeInput($_POST['payment_status']);
-            
-            // Validate payment status
-            if (!in_array($paymentStatus, ['pending', 'paid', 'failed'])) {
-                $this->json(['success' => false, 'message' => 'Invalid payment status']);
-                return;
+            try {
+                $this->validateCSRF();
+                
+                $orderId = (int)$_POST['order_id'];
+                $paymentStatus = sanitizeInput($_POST['payment_status']);
+                
+                // Validate payment status
+                if (!in_array($paymentStatus, ['pending', 'paid', 'failed'])) {
+                    $this->json(['success' => false, 'message' => 'Invalid payment status']);
+                    return;
+                }
+                
+                if ($this->orderModel->updatePaymentStatus($orderId, $paymentStatus)) {
+                    $this->json(['success' => true, 'message' => 'Payment status updated successfully']);
+                } else {
+                    $this->json(['success' => false, 'message' => 'Failed to update payment status']);
+                }
+            } catch (Exception $e) {
+                $this->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
             }
-            
-            if ($this->orderModel->updatePaymentStatus($orderId, $paymentStatus)) {
-                $this->json(['success' => true, 'message' => 'Payment status updated successfully']);
-            } else {
-                $this->json(['success' => false, 'message' => 'Failed to update payment status']);
-            }
+        } else {
+            $this->json(['success' => false, 'message' => 'Invalid request method']);
         }
     }
 }
