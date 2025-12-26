@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  web:
+    volumes:
+      # Override for development - live code editing
+      - ./:/var/www/html
+      - ./uploads:/var/www/html/uploads
+    environment:
+      # Enable PHP error reporting for development
+      - PHP_DISPLAY_ERRORS=1
+      - PHP_ERROR_REPORTING=E_ALL
+    # Restart policy for development
+    restart: unless-stopped
+
+  db:
+    # Expose database port for external tools
+    ports:
+      - "3306:3306"
+    # Enable general log for debugging
+    command: --general-log=1 --general-log-file=/var/lib/mysql/general.log

@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  web:
+    # Don't expose source code in production
+    volumes:
+      - uploads_data:/var/www/html/uploads
+    environment:
+      # Production environment variables
+      - PHP_DISPLAY_ERRORS=0
+      - PHP_ERROR_REPORTING=0
+    restart: always
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  db:
+    # Don't expose database port in production
+    ports: []
+    restart: always
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+    # Production MySQL configuration
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --innodb-buffer-pool-size=256M
+      --max-connections=100
+      --query-cache-size=32M
+
+  # Remove phpMyAdmin in production
+  phpmyadmin:
+    profiles:
+      - debug
+
+volumes:
+  uploads_data:
