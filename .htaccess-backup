@@ -1,0 +1,6 @@
+RewriteEngine On
+
+# Alternative configuration for subfolder
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ /Inventory/index.php?url=$1 [QSA,L]
